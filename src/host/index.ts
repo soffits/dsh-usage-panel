@@ -15,7 +15,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { SessionQueryEngine } from '@deepseek-ai/dsh-session-query'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
-import type { SessionProjectionCache } from '@deepseek-ai/dsh-session-projection-cache'
 import { RPC_OVERVIEW, RPC_PATH, type CoverageStats, type Overview, type RpcResult } from '../shared/contract.ts'
 import { emptyAggregate, emptyOverview, finalizeOverview, mergeSessionValue, rankSessions } from './aggregate.ts'
 import { usagePanelProjectionDefinition } from './projection-unit.ts'
@@ -24,7 +23,7 @@ import { scanFallback } from './scan.ts'
 import type { HostConnection, HostLlm, HostSessionPersistence, HostWorkspaceRegistry } from './types.ts'
 
 export const name = 'dsh-usage-panel'
-export const inject = ['timer', 'connection']
+export const inject = ['timer', 'connection', 'sessionQuery', 'sessionProjections']
 
 const STALE_MS = 10 * 60 * 1000 // cache freshness window
 const RESCAN_MS = 10 * 60 * 1000 // periodic keep-warm rescan
@@ -33,7 +32,6 @@ export function apply(ctx: Context): void {
   const tag = '[dsh-usage-panel]'
   const sq = ctx.get('sessionQuery') as SessionQueryEngine | undefined
   const registry = ctx.get('sessionProjections') as SessionProjectionRegistry | undefined
-  const projCache = ctx.get('sessionProjectionCache') as SessionProjectionCache | undefined
   const connection = ctx.get('connection') as HostConnection | undefined
   const llm = ctx.get('llm') as HostLlm | undefined
   // workspaceRegistry is lazily activated: declaring it via ctx.inject spawns
@@ -60,12 +58,12 @@ export function apply(ctx: Context): void {
   }
 
   let mode: CoverageStats['mode'] =
-    registry && projCache && sq ? 'projection' : sq ? 'scan' : 'none'
+    registry && sq ? 'projection' : sq ? 'scan' : 'none'
 
   console.log(
     tag,
     'boot: mode=' + mode,
-    'services: sessionQuery=' + Boolean(sq) + ' sessionProjections=' + Boolean(registry) + ' sessionProjectionCache=' + Boolean(projCache),
+    'services: sessionQuery=' + Boolean(sq) + ' sessionProjections=' + Boolean(registry),
   )
 
   // Registration is an effect on this fiber: the unit's key disappears when
@@ -115,29 +113,19 @@ export function apply(ctx: Context): void {
     })
   })
 
-  // Hosts with observeSession read one log by `stat` without listing the
-  // corpus and without rewriting the projection cache; readSession lists
-  // every stored log per call, so it stays only as the fallback.
+  // observeSession reads one log by `stat` without listing the corpus and
+  // without rewriting the projection cache.
   async function readUsage(id: SessionId): Promise<SessionRead> {
-    if (typeof sq!.observeSession === 'function') {
-      const observation = await sq!.observeSession(id)
-      try {
-        const values = observation.projections?.values
-        return {
-          value: values?.usagePanel,
-          inheritedEventCount: Number(observation.inheritedEventCount) || 0,
-          ...(values && 'title' in values ? { title: values.title ?? null } : {}),
-        }
-      } finally {
-        observation[Symbol.dispose]()
+    const observation = await sq!.observeSession(id)
+    try {
+      const values = observation.projections?.values
+      return {
+        value: values?.usagePanel,
+        inheritedEventCount: Number(observation.inheritedEventCount) || 0,
+        ...(values && 'title' in values ? { title: values.title ?? null } : {}),
       }
-    }
-    const snap = await sq!.readSession(id)
-    const projected = projCache!.coldSnapshot(snap.session, snap.inheritedEventCount, snap.events)
-    return {
-      value: projected.values.usagePanel,
-      inheritedEventCount: Number(snap.inheritedEventCount) || 0,
-      ...('title' in projected.values ? { title: projected.values.title ?? null } : {}),
+    } finally {
+      observation[Symbol.dispose]()
     }
   }
 

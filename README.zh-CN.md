@@ -84,7 +84,7 @@ Host 半聚合持久化会话日志：
 | `src/shared/contract.ts` | host↔client wire 契约（单一来源） |
 | `cordis.patch.yml` | Bundle patch：向 profile 组合插入 `usage-stats` 行 |
 
-Host 通过共享 `/api` 传输上的精确路径路由提供 `overview` 端点（`ctx.connection.fetch.register('/api/usage-stats/overview', …)`——由 connection 插件的路由统一做 Host/Origin 检查与浏览器鉴权）；浏览器经 `rpc.call('/api', 'usage-stats/overview', …)` 调用。overview 载荷包含 `coverage`（总会话数与主/子代理用量拆分，展示于会话数量 KPI 次级文字）、`topSessions`、`providers`，并保留 v0.1.0 形态的 `days` / `totals` / `byModel` / `allTime`。基于 DeepSeek Harness `0.1.5-rc.1` 开发验证。测试使用 Node 内置 test runner（`npm test`）；CI 执行 typecheck + build + test + 打包门禁。
+Host 通过共享 `/api` 传输上的精确路径路由提供 `overview` 端点（`ctx.connection.fetch.register('/api/usage-stats/overview', …)`——由 connection 插件的路由统一做 Host/Origin 检查与浏览器鉴权）；浏览器经 `rpc.call('/api', 'usage-stats/overview', …)` 调用。overview 载荷包含 `coverage`（总会话数与主/子代理用量拆分，展示于会话数量 KPI 次级文字）、`topSessions`、`providers`，并保留 v0.1.0 形态的 `days` / `totals` / `byModel` / `allTime`。可在 DeepSeek Harness `0.2.2-rc.1` 至 `0.3.x` 上运行。测试使用 Node 内置 test runner（`npm test`）；CI 执行 typecheck + build + test + 打包门禁。
 
 ## License
 

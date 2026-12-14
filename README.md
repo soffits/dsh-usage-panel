@@ -84,7 +84,7 @@ Source is TypeScript (strict) in `src/`, built with esbuild; the `lib/` outputs 
 | `src/shared/contract.ts` | Host↔client wire contract (single source of truth) |
 | `cordis.patch.yml` | Bundle patch: inserts the `usage-stats` row into the profile composition |
 
-The host serves an `overview` endpoint as an exact-path route on the shared `/api` transport (`ctx.connection.fetch.register('/api/usage-stats/overview', …)` — the connection plugin's route applies the Host/Origin fence and browser auth); the browser calls it via `rpc.call('/api', 'usage-stats/overview', …)`. The overview carries `coverage` (session-record totals and the main/subagent usage split, shown beneath the sessions KPI), `topSessions`, `providers`, plus the v0.1.0-shaped `days` / `totals` / `byModel` / `allTime`. Developed against DeepSeek Harness `0.1.5-rc.1`. Tests run on the Node built-in test runner (`npm test`); CI runs typecheck + build + test + the pack gate.
+The host serves an `overview` endpoint as an exact-path route on the shared `/api` transport (`ctx.connection.fetch.register('/api/usage-stats/overview', …)` — the connection plugin's route applies the Host/Origin fence and browser auth); the browser calls it via `rpc.call('/api', 'usage-stats/overview', …)`. The overview carries `coverage` (session-record totals and the main/subagent usage split, shown beneath the sessions KPI), `topSessions`, `providers`, plus the v0.1.0-shaped `days` / `totals` / `byModel` / `allTime`. Runs on DeepSeek Harness `0.2.2-rc.1` through `0.3.x`. Tests run on the Node built-in test runner (`npm test`); CI runs typecheck + build + test + the pack gate.
 
 ## License
 
