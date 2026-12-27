@@ -23,7 +23,7 @@ import { scanFallback } from './scan.ts'
 import type { HostConnection, HostLlm, HostSessionPersistence, HostWorkspaceRegistry } from './types.ts'
 
 export const name = 'dsh-usage-panel'
-export const inject = ['timer', 'connection', 'sessionQuery', 'sessionProjections']
+export const inject = ['connection', 'sessionQuery', 'sessionProjections']
 
 const STALE_MS = 10 * 60 * 1000 // cache freshness window
 const RESCAN_MS = 10 * 60 * 1000 // periodic keep-warm rescan
@@ -294,14 +294,14 @@ export function apply(ctx: Context): void {
   })
 
   // Keep-warm: light periodic rescan so the cached payload never goes stale.
-  const stopTimer = ctx.interval(() => {
+  const rescan = setInterval(() => {
     if (!inflight) startScan()
   }, RESCAN_MS)
 
   ctx.effect(() => () => {
     disposed = true
     if (disposeUnit) disposeUnit()
-    if (stopTimer) stopTimer()
+    clearInterval(rescan)
     if (disposeRpc) disposeRpc()
   })
 }

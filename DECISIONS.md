@@ -38,7 +38,7 @@
 - **验收**：`scripts/build.mjs` + `wrap-client.mjs`；模拟 loader 加载 `lib/client.js` 返回 `{apply, inject: ['slots','connection','locale']}`。
 
 ## D9. 依赖事实修正
-- **决策**：`@deepseek-ai/cordis` 实为 `^4.0.1`（cordis v4 fork，非 rc.6 号段）；`dsh-session-projection` peer 要求 **zod ^4.4.3**（v4 的 `z.record` 需双参）；`SessionId` 是品牌类型。`cordis-plugin-timer` 仅作 devDep 类型源，产物零运行时 import（本地声明增强替代）。
+- **决策**：`@deepseek-ai/cordis` 实为 `^4.0.1`（cordis v4 fork，非 rc.6 号段）；`dsh-session-projection` peer 要求 **zod ^4.4.3**（v4 的 `z.record` 需双参）；`SessionId` 是品牌类型。（0.2.4-soffits.4 起不再依赖 `cordis-plugin-timer`：定时重扫改用 `setInterval`。）
 - **验收**：typecheck 全绿、`npm ls` 无冲突。
 
 ## D10. P2 四项：全部 no-go（书面结论）
